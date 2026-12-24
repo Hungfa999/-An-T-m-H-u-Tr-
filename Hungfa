@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>An Tâm Hưu Trí | Hoạch Định Tài Sản Đa Kênh & Dữ Liệu Thời Gian Thực</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-light: #e8f1fa;
+      --accent: #059669;
+      --accent-light: #ecfdf5;
+      --warn: #d97706;
+      --warn-light: #fffbeb;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .privacy-banner {
+      background: #0f172a;
+      color: #f8fafc;
+      text-align: center;
+      padding: 8px 16px;
+      font-size: 13px;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      margin-left: 16px;
+    }
+    .nav-links a:hover { color: var(--primary); }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f4c81 0%, #1d4ed8 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 28px;
+    }
+    .hero h1 { font-size: 26px; margin-bottom: 10px; line-height: 1.3; }
+    .hero p { opacity: 0.92; font-size: 15px; max-width: 820px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .badge {
+      background: rgba(255,255,255,0.16);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .step-title {
+      font-size: 20px;
+      color: var(--primary);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-desc { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+    .hint { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: block; }
+    input[type="number"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+    input[type="number"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .chip:hover { background: #dbeafe; }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .btn:hover { opacity: 0.94; }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      padding: 7px 13px;
+      font-size: 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-outline:hover { background: var(--primary-light); }
+    .btn-accent { background: var(--accent); }
+    .macro-box {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 22px;
+    }
+    .macro-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .live-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      background: #10b981;
+      border-radius: 50%;
+      margin-right: 6px;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    }
+    .macro-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+    .macro-item {
+      background: #fff;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .macro-item .val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 4px 0;
+    }
+    .slider-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .slider-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    input[type="range"] { flex: 1; cursor: pointer; }
+    .pct-input {
+      width: 68px !important;
+      padding: 5px 8px !important;
+      text-align: right;
+      font-weight: 700;
+    }
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .stat-card {
+      background: var(--primary-light);
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid #bfdbfe;
+    }
+    .stat-card.highlight {
+      background: var(--accent-light);
+      border-color: #a7f3d0;
+    }
+    .stat-card .num {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 4px 0;
+    }
+    .stat-card.highlight .num { color: var(--accent); }
+    .alert-box {
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+    .alert-warn { background: var(--warn-light); border-left: 4px solid var(--warn); }
+    .alert-ok { background: var(--accent-light); border-left: 4px solid var(--accent); }
+    .alert-danger { background: var(--danger-light); border-left: 4px solid var(--danger); }
+    .chart-wrapper {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 18px;
+    }
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .trust-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fafafa;
+    }
+    .survey-cta {
+      background: linear-gradient(135deg, #ecfdf5 0%, #e0f2fe 100%);
+      border: 1px solid #bae6fd;
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+      margin-top: 24px;
+    }
+    @media print {
+      .privacy-banner, header, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="privacy-banner">
+  🔒 100% Ẩn danh & Không lưu dữ liệu • Tính toán trực tiếp trên trình duyệt • Tự động đồng bộ dữ liệu thời gian thực
+</div>
+
+<header>
+  <div class="nav-container">
+    <div class="brand">🛡 AnTâmHưuTrí <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:6px;">Live Data</span></div>
+    <nav class="nav-links">
+      <a href="#buoc1">1. Mục tiêu</a>
+      <a href="#buoc2">2. Vĩ mô & Tự chỉnh</a>
+      <a href="#buoc3">3. Kiểm chứng uy tín</a>
+      <a href="#khaosat" style="color:#059669;">📝 Phiếu khảo sát</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <section class="hero">
+    <h1>Lập Kế Hoạch Tuổi Già — Dữ Liệu Vi Mô & Vĩ Mô Thời Gian Thực, Quyền Quyết Định Ở Bạn</h1>
+    <p>Kết hợp dữ liệu cá nhân (vi mô) cùng bối cảnh lãi suất Mỹ (Fed) và kinh tế Việt Nam (vĩ mô) được quy đổi sang đơn vị tiền Việt dễ hiểu để bạn tự thiết kế danh mục 5 kênh tài sản.</p>
+    <div class="badges">
+      <span class="badge">✓ Lắng nghe nỗi lo bằng tự luận</span>
+      <span class="badge">✓ Tỷ giá USD sát ngân hàng Việt Nam</span>
+      <span class="badge">✓ Giá vàng quy đổi theo Lượng & Chỉ</span>
+      <span class="badge">✓ Biểu đồ so sánh & Xuất PDF</span>
+    </div>
+  </section>
+
+  <!-- BƯỚC 1 -->
+  <section id="buoc1" class="card">
+    <h2 class="step-title">Bước 1: Chia Sẻ Hoàn Cảnh & Nỗi Lo Tài Chính Của Bạn (Dữ Liệu Vi Mô)</h2>
+    <p class="step-desc">Không yêu cầu họ tên hay SĐT. Mọi thông số chỉ chạy tạm trên trình duyệt của bạn.</p>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="ageNow">1. Độ tuổi hiện tại</label>
+        <span class="hint">Xác định thời gian tích lũy còn lại</span>
+        <input type="number" id="ageNow" value="26" min="18" max="75" oninput="recalculateAll()" />
+      </div>
+      <div class="form-group">
+        <label for="ageRetire">2. Độ tuổi dự kiến nghỉ hưu</label>
+        <span class="hint">Thường từ 55 đến 65 tuổi</span>
+        <input type="number" id="ageRetire" value="60" min="40" max="85" oninput="recalculateAll()" />
+      </div>
+      <div class="form-group">
+        <label for="initCap">3. Vốn tích lũy hiện có (Triệu VNĐ)</label>
+        <span class="hint">Nhập 0 nếu bạn mới bắt đầu từ con số 0</span>
+        <input type="number" id="initCap" value="20" min="0" step="1" oninput="recalculateAll()" />
+      </div>
+      <div class="form-group">
+        <label for="monthlySave">4. Tiền có thể để dành mỗi tháng (Triệu VNĐ)</label>
+        <span class="hint">Khoản tiết kiệm đều đặn hằng tháng</span>
+        <input type="number" id="monthlySave" value="3" min="0" step="0.5" oninput="recalculateAll()" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="worryText">5. Điều gì khiến bạn lo lắng hoặc sợ nhất khi nghĩ về đầu tư & tuổi già? (Tự mô tả)</label>
+      <span class="hint">Viết tự do hoặc bấm các gợi ý nhanh bên dưới để hệ thống hiểu nỗi lo của bạn:</span>
+      <textarea id="worryText" rows="2" placeholder="Ví dụ: Vốn mình còn ít, sợ chứng khoán giảm mạnh hoặc lạm phát làm tiền mất giá..."></textarea>
+      <div class="chip-group no-print">
+        <span class="chip" onclick="addWorry('Sợ mất vốn / chứng khoán giảm mạnh')">+ Sợ mất vốn / chứng khoán giảm mạnh</span>
+        <span class="chip" onclick="addWorry('Vốn còn ít, khó mua tài sản lớn')">+ Vốn còn ít, khó mua tài sản lớn</span>
+        <span class="chip" onclick="addWorry('Sợ lạm phát / tiền đồng mất giá')">+ Sợ lạm phát / tiền đồng mất giá</span>
+        <span class="chip" onclick="addWorry('Sợ kẹt tiền khi ốm đau cần gấp')">+ Sợ kẹt tiền khi ốm đau cần gấp</span>
+        <span class="chip" onclick="addWorry('Chưa biết gì, sợ lừa đảo')">+ Chưa biết gì, sợ lừa đảo</span>
+      </div>
+    </div>
+
+    <button class="btn no-print" onclick="applySmartRecommendation()">Phân Tích Vi Mô – Vĩ Mô & Xem Gợi Ý →</button>
+  </section>
+
+  <!-- BƯỚC 2 -->
+  <section id="buoc2" class="card">
+    <h2 class="step-title">Bước 2: La Bàn Vĩ Mô Thời Gian Thực & Quyền Tự Quyết Danh Mục</h2>
+    <p class="step-desc">Dữ liệu tự động cập nhật và quy đổi sang đơn vị tiền Việt Nam phổ thông (tự làm mới mỗi 5 phút).</p>
+
+    <div class="macro-box">
+      <div class="macro-header">
+        <div>
+          <span class="live-dot"></span><strong>La Bàn Vĩ Mô Thời Gian Thực</strong>
+          <span id="lastSyncTime" style="font-size:12px;color:var(--muted);margin-left:6px;">Sẵn sàng</span>
+        </div>
+        <button class="btn-outline no-print" onclick="refreshAllLiveData()">🔄 Cập nhật dữ liệu ngay</button>
+      </div>
+      <div class="macro-grid">
+        <div class="macro-item">
+          <div style="font-size:13px;color:var(--muted);">💵 Giá 1 USD quy đổi tại Việt Nam</div>
+          <div class="val" id="usdRateDisplay">~26.150 VNĐ</div>
+          <div style="font-size:12px;" id="usdRateNote">Đồng bộ theo tỷ giá tham chiếu ngân hàng (Vietcombank/liên ngân hàng).</div>
+        </div>
+        <div class="macro-item">
+          <div style="font-size:13px;color:var(--muted);">🪙 Giá Vàng thế giới quy đổi tiền Việt</div>
+          <div class="val" id="goldPriceDisplay">~114,7 Tr/lượng (~11,47 Tr/chỉ)</div>
+          <div style="font-size:12px;" id="goldPriceNote">1 lượng = 10 chỉ vàng (vàng trong nước thường cao hơn do thuế/phí).</div>
+        </div>
+        <div class="macro-item">
+          <div style="font-size:13px;color:var(--muted);">🇺🇸 Lãi suất Mỹ (Fed) & 🇻🇳 Lạm phát</div>
+          <div class="val">Fed: 4,00–4,25% | CPI ~4%</div>
+          <div style="font-size:12px;">Fed giữ lãi suất cao (4,00–4,25%) khiến cổ phiếu VN biến động ngắn hạn; tiền mặt mất ~4% sức mua/năm.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+      <strong id="strategyLabel" style="color:var(--primary);font-size:16px;">🎛 Tự do điều chỉnh tỷ trọng 5 kênh (Không khóa kênh nào):</strong>
+      <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-outline" onclick="applySmartRecommendation()">✨ Áp dụng gợi ý chuẩn</button>
+        <button class="btn-outline" onclick="normalizeTo100()">⚖️ Tự cân bằng về 100%</button>
+        <button class="btn-outline" onclick="resetZero()">🧹 Đặt về 0%</button>
+      </div>
+    </div>
+
+    <div id="slidersContainer"></div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#f8fafc;border-radius:10px;border:1px solid var(--border);margin-top:10px;">
+      <strong>Tổng tỷ trọng 5 kênh đang chọn:</strong>
+      <span id="totalPctText" style="font-size:18px;font-weight:800;color:var(--accent);">100% (Hợp lệ)</span>
+    </div>
+
+    <!-- Kết quả & Lương hưu mỗi tháng -->
+    <div class="summary-cards">
+      <div class="stat-card">
+        <div style="font-size:13px;color:var(--muted);">Tổng vốn tự bỏ ra (<span id="yearsText">34</span> năm)</div>
+        <div class="num" id="totalPrincipal">1,24 Tỷ</div>
+        <div style="font-size:12px;color:var(--muted);">Tiền gốc tiết kiệm đều đặn</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-size:13px;color:var(--muted);">Lợi suất danh mục ước tính</div>
+        <div class="num" id="avgReturnText">8,9%/năm</div>
+        <div style="font-size:12px;color:var(--muted);">Bình quân trọng số 5 kênh</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-size:13px;color:var(--muted);">Tổng tài sản dự kiến tuổi hưu</div>
+        <div class="num" id="futureValueText">7,12 Tỷ</div>
+        <div style="font-size:12px;color:var(--muted);">Ước tính theo lãi kép</div>
+      </div>
+      <div class="stat-card highlight">
+        <div style="font-size:13px;color:#065f46;font-weight:600;">💰 Lương hưu rút mỗi tháng (Quy tắc 4,5%/năm)</div>
+        <div class="num" id="monthlyPensionText">26,7 Triệu/tháng</div>
+        <div style="font-size:12px;color:#065f46;">Thu nhập thụ động bền vững mà không cạn vốn gốc</div>
+      </div>
+    </div>
+
+    <!-- Phản biện tự động -->
+    <div id="feedbackBox"></div>
+
+    <!-- Biểu đồ 3 đường so sánh -->
+    <div class="chart-wrapper">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <strong>📈 Biểu Đồ So Sánh Tăng Trưởng 3 Kịch Bản Theo Từng Năm (Đơn vị: Triệu VNĐ)</strong>
+        <button class="btn-outline no-print" onclick="window.print()">🖨️ Lưu / In Bản Kế Hoạch PDF</button>
+      </div>
+      <canvas id="growthChart" height="115"></canvas>
+      <p style="font-size:12px;color:var(--muted);margin-top:8px;">
+        * Đường xanh lá: Danh mục 5 kênh bạn tự thiết kế • Đường xanh dương: Chỉ gửi tiết kiệm ngân hàng (~5,5%/năm) • Đường xám đứt nét: Chỉ giữ tiền mặt (giá trị thực giảm dần do lạm phát ~4%/năm).
+      </p>
+    </div>
+  </section>
+
+  <!-- BƯỚC 3 -->
+  <section id="buoc3" class="card">
+    <h2 class="step-title">Bước 3: Dành Cho Người Mới — Hiểu Cách Hoạt Động & Tự Kiểm Chứng Uy Tín</h2>
+    <p class="step-desc">4 cơ chế bảo vệ tiền của bạn theo pháp luật Việt Nam trước khi bạn xuống tiền ở bất kỳ đâu.</p>
+
+    <div class="trust-grid">
+      <div class="trust-card">
+        <h4>1. Ngân hàng giám sát giữ tiền hộ</h4>
+        <p style="font-size:14px;margin-top:6px;">Tiền mua chứng chỉ quỹ không nằm trong túi công ty quỹ mà chuyển thẳng vào tài khoản phong tỏa tại Ngân hàng giám sát (BIDV, Vietcombank, Standard Chartered).</p>
+      </div>
+      <div class="trust-card">
+        <h4>2. Lưu ký chính chủ tại VSDC</h4>
+        <p style="font-size:14px;margin-top:6px;">Quyền sở hữu chứng chỉ quỹ được ghi nhận đứng tên chính chủ bạn tại Tổng công ty Lưu ký và Bù trừ Chứng khoán Việt Nam (VSDC).</p>
+      </div>
+      <div class="trust-card">
+        <h4>3. Danh mục quỹ uy tín tham khảo</h4>
+        <p style="font-size:14px;margin-top:6px;">
+          • <strong>Quỹ Cổ phiếu:</strong> DCDS (Dragon Capital), VCBF-BCF, VESAF (VinaCapital).<br/>
+          • <strong>Quỹ Trái phiếu & Hưu trí:</strong> DCBF, VCBF-FIF, Quỹ hưu trí Thịnh An / Phúc An (theo NĐ 85/2026).
+        </p>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;" class="no-print">
+      <a class="btn-outline" href="https://ssc.gov.vn" target="_blank" rel="noopener">Tra cứu giấy phép tại Ủy ban Chứng khoán NN ↗</a>
+      <a class="btn-outline" href="https://fmarket.vn" target="_blank" rel="noopener">Đối chiếu dữ liệu quỹ công khai trên Fmarket ↗</a>
+      <a class="btn-outline" href="https://vietcombank.com.vn" target="_blank" rel="noopener">Xem bảng tỷ giá Vietcombank trực tiếp ↗</a>
+    </div>
+
+    <!-- Phiếu khảo sát -->
+    <div id="khaosat" class="survey-cta no-print">
+      <h3 style="color:var(--primary);margin-bottom:8px;">📝 Phiếu Khảo Sát Đánh Giá Trải Nghiệm Người Dùng (2 Phút)</h3>
+      <p style="font-size:14px;color:var(--text);max-width:680px;margin:0 auto 16px;">
+        Ý kiến đóng góp ẩn danh của bạn giúp chúng tôi hoàn thiện công cụ hoạch định tài chính tuổi già thiết thực và dễ hiểu hơn cho người Việt.
+      </p>
+      <a class="btn btn-accent" href="https://google.com" target="_blank" rel="noopener">
+        ✍️ Đánh giá trải nghiệm ngay (Mở Google Form) ↗
+      </a>
+    </div>
+  </section>
+</div>
+
+<script>
+  const channels = [
+    { id: 'stock', name: '📈 Quỹ mở Cổ phiếu / ETF', rate: 0.105, desc: 'Vốn nhỏ từ 100k vẫn mua được; giúp tài sản tăng trưởng vượt lạm phát dài hạn.', pct: 60 },
+    { id: 'bond',  name: '🛡 Quỹ Trái phiếu / Tiết kiệm an toàn', rate: 0.065, desc: 'Giữ tiền chắc chắn, rút tiền mặt nhanh trong 2–3 ngày khi cần việc gấp.', pct: 40 },
+    { id: 'gold',  name: '🪙 Vàng tích trữ (Vàng nhẫn 9999)', rate: 0.060, desc: 'Giữ sức mua chống lạm phát tốt, nhưng không tự sinh ra tiền lãi hằng tháng.', pct: 0 },
+    { id: 'usd',   name: '💵 Ngoại tệ mạnh (USD / Tiền gửi USD)', rate: 0.025, desc: 'Phòng thủ rủi ro tỷ giá khi Fed thắt chặt; lưu ý lãi gửi USD tại VN là 0%/năm.', pct: 0 },
+    { id: 're',    name: '🏠 Bất động sản (Nhà đất / Căn hộ cho thuê)', rate: 0.080, desc: 'Tạo dòng tiền thuê nhà ổn định tuổi già, nhưng cần vốn lớn (thường từ 1–2 tỷ trở lên).', pct: 0 }
+  ];
+
+  let interbankUsdVnd = 25980;
+  let bankSellUsdVnd = 26150;
+  let liveGoldOzUsd = 3638;
+  let growthChartInstance = null;
+
+  function addWorry(text) {
+    const el = document.getElementById('worryText');
+    if (!el.value.includes(text)) {
+      el.value = el.value ? el.value + '; ' + text : text;
+    }
+  }
+
+  // Hàm fetch có giới hạn thời gian tối đa 3 giây để không bao giờ bị treo
+  async function fetchWithTimeout(url, ms = 3000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), ms);
+    try {
+      const response = await fetch(url, { signal: controller.signal });
+      clearTimeout(timer);
+      return await response.json();
+    } catch (err) {
+      clearTimeout(timer);
+      return null;
+    }
+  }
+
+  async function refreshAllLiveData() {
+    const usdDisp = document.getElementById('usdRateDisplay');
+    const usdNote = document.getElementById('usdRateNote');
+    const goldDisp = document.getElementById('goldPriceDisplay');
+    const goldNote = document.getElementById('goldPriceNote');
+    const syncTime = document.getElementById('lastSyncTime');
+
+    syncTime.textContent = '• Đang đồng bộ (tối đa 3 giây)...';
+
+    // Gọi song song cả tỷ giá và giá vàng cùng lúc cho tốc độ nhanh nhất
+    const [usdData1, goldData] = await Promise.all([
+      fetchWithTimeout('https://er-api.com', 3000),
+      fetchWithTimeout('https://jsdelivr.net', 3000)
+    ]);
+
+    let isLive = false;
+    if (usdData1 && usdData1.rates && usdData1.rates.VND) {
+      interbankUsdVnd = Math.round(usdData1.rates.VND);
+      bankSellUsdVnd = Math.round(interbankUsdVnd * 1.0065);
+      isLive = true;
+    } else {
+      const usdData2 = await fetchWithTimeout('https://jsdelivr.net', 2500);
+      if (usdData2 && usdData2.usd && usdData2.usd.vnd) {
+        interbankUsdVnd = Math.round(usdData2.usd.vnd);
+        bankSellUsdVnd = Math.round(interbankUsdVnd * 1.0065);
+        isLive = true;
+      }
+    }
+
+    if (goldData && goldData.xau && goldData.xau.usd) {
+      liveGoldOzUsd = goldData.xau.usd;
+      isLive = true;
+    }
+
+    usdDisp.textContent = `~${bankSellUsdVnd.toLocaleString('vi-VN')} VNĐ`;
+    usdNote.textContent = `Giá ngân hàng bán ra tham chiếu (Tỷ giá quốc tế trên Google: ${interbankUsdVnd.toLocaleString('vi-VN')}đ).`;
+
+    const vndPerLuong = (liveGoldOzUsd * 1.205653 * bankSellUsdVnd) / 1000000;
+    const vndPerChi = vndPerLuong / 10;
+
+    goldDisp.textContent = `~${vndPerLuong.toFixed(1).replace('.', ',')} Tr/lượng (~${vndPerChi.toFixed(2).replace('.', ',')} Tr/chỉ)`;
+    goldNote.textContent = `Quy đổi từ giá quốc tế ${Math.round(liveGoldOzUsd).toLocaleString('vi-VN')} USD/ounce (1 ounce ≈ 8,29 chỉ; giá bán tại VN cao hơn do thuế & phí).`;
+
+    const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    syncTime.textContent = isLive
+      ? `• Đã đồng bộ trực tiếp lúc ${nowStr}`
+      : `• Hiển thị mức tham chiếu chuẩn lúc ${nowStr}`;
+
+    recalculateAll();
+  }
+
+  function renderSliders() {
+    const container = document.getElementById('slidersContainer');
+    container.innerHTML = channels.map((ch, idx) => `
+      <div class="slider-row">
+        <div class="slider-top">
+          <strong>${ch.name}</strong>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <input type="number" class="pct-input" id="num_${idx}" value="${ch.pct}" min="0" max="100" oninput="onPctChange(${idx}, this.value)" />
+            <strong>%</strong>
+          </div>
+        </div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">${ch.desc}</div>
+        <div class="slider-controls">
+          <input type="range" id="rng_${idx}" value="${ch.pct}" min="0" max="100" oninput="onPctChange(${idx}, this.value)" />
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function onPctChange(idx, val) {
+    let num = parseInt(val, 10);
+    if (isNaN(num) || num < 0) num = 0;
+    if (num > 100) num = 100;
+    channels[idx].pct = num;
+    document.getElementById(`num_${idx}`).value = num;
+    document.getElementById(`rng_${idx}`).value = num;
+    recalculateAll();
+  }
+
+  function normalizeTo100() {
+    const sum = channels.reduce((s, c) => s + c.pct, 0);
+    if (sum === 0) {
+      channels[0].pct = 50; channels[1].pct = 50;
+    } else {
+      let acc = 0;
+      channels.forEach((c, i) => {
+        if (i < channels.length - 1) {
+          c.pct = Math.round((c.pct / sum) * 100);
+          acc += c.pct;
+        } else {
+          c.pct = Math.max(0, 100 - acc);
+        }
+      });
+    }
+    renderSliders();
+    recalculateAll();
+  }
+
+  function resetZero() {
+    channels.forEach(c => c.pct = 0);
+    renderSliders();
+    recalculateAll();
+  }
+
+  function applySmartRecommendation() {
+    const ageNow = parseInt(document.getElementById('ageNow').value, 10) || 26;
+    const ageRetire = parseInt(document.getElementById('ageRetire').value, 10) || 60;
+    const initCap = parseFloat(document.getElementById('initCap').value) || 0;
+    const monthly = parseFloat(document.getElementById('monthlySave').value) || 0;
+    const worry = document.getElementById('worryText').value.toLowerCase();
+
+    const years = Math.max(1, ageRetire - ageNow);
+    const fiveYearCap = initCap + monthly * 60;
+    const isRiskAverse = worry.includes('sợ mất') || worry.includes('giảm mạnh') || worry.includes('kẹt tiền');
+
+    if (fiveYearCap < 500) {
+      channels[0].pct = isRiskAverse ? 40 : 60;
+      channels[1].pct = isRiskAverse ? 55 : 35;
+      channels[2].pct = 0;
+      channels[3].pct = bankSellUsdVnd >= 25800 ? 5 : 0;
+      channels[4].pct = 0;
+      if (channels[3].pct === 0) channels[1].pct += 5;
+      document.getElementById('strategyLabel').textContent = '✨ Chiến lược gợi ý: Tích Lũy Tập Trung Giai Đoạn Đầu (Vốn nhỏ ưu tiên thanh khoản)';
+    } else if (years >= 15 && !isRiskAverse) {
+      channels[0].pct = 45;
+      channels[1].pct = 20;
+      channels[2].pct = 10;
+      channels[3].pct = 5;
+      channels[4].pct = 20;
+      document.getElementById('strategyLabel').textContent = '✨ Chiến lược gợi ý: Tăng Trưởng Đa Tài Sản Dài Hạn';
+    } else {
+      channels[0].pct = 25;
+      channels[1].pct = 35;
+      channels[2].pct = 10;
+      channels[3].pct = 5;
+      channels[4].pct = 25;
+      document.getElementById('strategyLabel').textContent = '✨ Chiến lược gợi ý: Cân Bằng & Bảo Toàn Vốn An Toàn';
+    }
+
+    renderSliders();
+    recalculateAll();
+  }
+
+  function formatVND(trieu) {
+    if (trieu >= 1000) return (trieu / 1000).toFixed(2).replace('.', ',') + ' Tỷ';
+    return Math.round(trieu).toLocaleString('vi-VN') + ' Triệu';
+  }
+
+  function recalculateAll() {
+    const ageNow = parseInt(document.getElementById('ageNow').value, 10) || 26;
+    const ageRetire = parseInt(document.getElementById('ageRetire').value, 10) || 60;
+    const initCap = parseFloat(document.getElementById('initCap').value) || 0;
+    const monthly = parseFloat(document.getElementById('monthlySave').value) || 0;
+    const years = Math.max(1, ageRetire - ageNow);
+
+    const totalPct = channels.reduce((s, c) => s + c.pct, 0);
+    const totalEl = document.getElementById('totalPctText');
+    if (totalPct === 100) {
+      totalEl.textContent = '100% (Hợp lệ)';
+      totalEl.style.color = 'var(--accent)';
+    } else {
+      const diff = 100 - totalPct;
+      totalEl.textContent = `${totalPct}% (${diff > 0 ? 'Còn thiếu ' + diff + '%' : 'Đang thừa ' + Math.abs(diff) + '%'})`;
+      totalEl.style.color = 'var(--danger)';
+    }
+
+    const baseDiv = totalPct > 0 ? totalPct : 100;
+    const weightedRate = channels.reduce((s, c) => s + (c.pct / baseDiv) * c.rate, 0);
+
+    const labels = [];
+    const portfolioSeries = [];
+    const bankSeries = [];
+    const cashRealSeries = [];
+
+    let fvPort = initCap;
+    let fvBank = initCap;
+    let fvCashReal = initCap;
+
+    const rPortM = weightedRate / 12;
+    const rBankM = 0.055 / 12;
+    const rInfM = -0.04 / 12;
+
+    for (let y = 0; y <= years; y++) {
+      labels.push('Tuổi ' + (ageNow + y));
+      portfolioSeries.push(Math.round(fvPort));
+      bankSeries.push(Math.round(fvBank));
+      cashRealSeries.push(Math.round(fvCashReal));
+
+      for (let m = 0; m < 12; m++) {
+        fvPort = fvPort * (1 + rPortM) + monthly;
+        fvBank = fvBank * (1 + rBankM) + monthly;
+        fvCashReal = (fvCashReal + monthly) * (1 + rInfM);
+      }
+    }
+
+    const totalPrincipal = initCap + monthly * 12 * years;
+    const monthlyPension = (fvPort * 0.045) / 12;
+
+    document.getElementById('yearsText').textContent = years;
+    document.getElementById('totalPrincipal').textContent = formatVND(totalPrincipal);
+    document.getElementById('avgReturnText').textContent = (weightedRate * 100).toFixed(1).replace('.', ',') + '%/năm';
+    document.getElementById('futureValueText').textContent = formatVND(fvPort);
+    document.getElementById('monthlyPensionText').textContent = monthlyPension.toFixed(1).replace('.', ',') + ' Triệu/tháng';
+
+    renderFeedback(years, initCap + monthly * 60, weightedRate);
+    renderChart(labels, portfolioSeries, bankSeries, cashRealSeries);
+  }
+
+  function renderFeedback(years, fiveYearCap, weightedRate) {
+    const [stock, bond, gold, usd, re] = channels.map(c => c.pct);
+    const msgs = [];
+
+    if (re > 55) {
+      msgs.push({ type: 'warn', text: `⚠️ <strong>Cảnh báo thanh khoản Bất động sản (${re}%):</strong> Dồn quá nhiều vào BĐS khiến bạn khó rút tiền mặt gấp khi ốm đau tuổi già. Nên giữ ít nhất 15–20% ở Quỹ Trái phiếu.` });
+    }
+    if (re > 0 && fiveYearCap < 500) {
+      msgs.push({ type: 'warn', text: `💡 <strong>Lưu ý quy mô vốn BĐS:</strong> Tổng vốn tích lũy 5 năm đầu của bạn khoảng ${formatVND(fiveYearCap)}, chưa đủ mua BĐS không vay nợ. Nên tích lũy qua Quỹ mở trước rồi mới chuyển đổi.` });
+    }
+    if (gold > 25) {
+      msgs.push({ type: 'warn', text: `⚠️ <strong>Vàng chiếm ${gold}% — Thiếu dòng tiền thụ động:</strong> Vàng giữ giá tốt nhưng không sinh lãi hằng tháng; về già bạn sẽ phải bán dần vàng gốc để chi tiêu.` });
+    }
+    if (usd > 20) {
+      msgs.push({ type: 'warn', text: `⚠️ <strong>USD chiếm ${usd}% — Chi phí cơ hội lãi suất 0%:</strong> Lãi gửi USD tại ngân hàng Việt Nam hiện là 0%/năm. Giữ 5–15% để phòng thủ tỷ giá (~${bankSellUsdVnd.toLocaleString('vi-VN')}đ) là hợp lý hơn.` });
+    }
+    if (stock > 55 && years < 10) {
+      msgs.push({ type: 'danger', text: `🚨 <strong>Rủi ro biến động cận tuổi hưu (Cổ phiếu ${stock}%):</strong> Bạn chỉ còn ${years} năm nữa nghỉ hưu; nếu chứng khoán giảm sâu đúng năm rút tiền, quỹ sẽ khó phục hồi. Nên hạ cổ phiếu xuống dưới 30%.` });
+    }
+    if (weightedRate < 0.05 && years >= 15) {
+      msgs.push({ type: 'warn', text: `📉 <strong>Nguy cơ bào mòn do lạm phát:</strong> Lợi suất danh mục hiện chỉ ~${(weightedRate*100).toFixed(1)}%/năm, gần sát mức lạm phát 4%/năm. Với thời gian dài ${years} năm, bạn có thể tăng thêm Quỹ Cổ phiếu.` });
+    }
+    if (msgs.length === 0) {
+      msgs.push({ type: 'ok', text: `✅ <strong>Cấu trúc danh mục cân đối:</strong> Tỷ trọng bạn tự chọn phù hợp với thời gian tích lũy ${years} năm và tỷ giá tham chiếu (~${bankSellUsdVnd.toLocaleString('vi-VN')}đ/USD), đảm bảo cả tăng trưởng lẫn vùng đệm an toàn.` });
+    }
+
+    document.getElementById('feedbackBox').innerHTML = msgs.map(m =>
+      `<div class="alert-box alert-${m.type}">${m.text}</div>`
+    ).join('');
+  }
+
+  function renderChart(labels, portData, bankData, cashData) {
+    if (typeof Chart === 'undefined') return;
+    const ctx = document.getElementById('growthChart').getContext('2d');
+    if (growthChartInstance) growthChartInstance.destroy();
+    growthChartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Danh mục 5 kênh bạn chọn',
+            data: portData,
+            borderColor: '#059669',
+            backgroundColor: 'rgba(5, 150, 105, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.25
+          },
+          {
+            label: 'Chỉ gửi tiết kiệm (~5,5%/năm)',
+            data: bankData,
+            borderColor: '#0f4c81',
+            borderWidth: 2,
+            fill: false,
+            tension: 0.25
+          },
+          {
+            label: 'Chỉ giữ tiền mặt (Sức mua sau lạm phát 4%)',
+            data: cashData,
+            borderColor: '#94a3b8',
+            borderDash: [6, 6],
+            borderWidth: 2,
+            fill: false,
+            tension: 0.25
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          tooltip: {
+            callbacks: {
+              label: (ctx) => `${ctx.dataset.label}: ${formatVND(ctx.parsed.y)}`
+            }
+          }
+        },
+        scales: {
+          y: {
+            ticks: {
+              callback: (val) => formatVND(val)
+            }
+          }
+        }
+      }
+    });
+  }
+
+  renderSliders();
+  recalculateAll();
+  refreshAllLiveData();
+  setInterval(refreshAllLiveData, 300000);
+</script>
+</body>
+</html>
